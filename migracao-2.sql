@@ -67,15 +67,7 @@ begin
   return new;
 end $$;
 
--- Local padrão da casa = onde foram feitos os testes na hora do almoço de 20/12/2026
--- (batidas com GPS entre 11h30 e 14h30, horário de Brasília; usa a de melhor precisão).
--- Só atualiza se existir alguma batida nessa janela.
-update config set casa_lat = s.lat, casa_lng = s.lng, raio_m = 200
-from (select b.lat, b.lng from batidas b
-      where b.lat is not null
-        and (b.criado_em at time zone 'America/Sao_Paulo') between timestamp '2026-12-20 11:30' and timestamp '2026-12-20 14:30'
-      order by b.precisao nulls last, b.id limit 1) s
-where config.id = 1;
+-- O local da casa é definido no app (Ajustes) ou por um update em config.casa_lat/casa_lng fora do repositório.
 update config set raio_m = 200 where id = 1;
 
 select casa_lat, casa_lng, raio_m, aviso_min, tol_entrada from config;  -- confira: casa_lat e casa_lng preenchidos
