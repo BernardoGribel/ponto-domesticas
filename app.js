@@ -554,6 +554,9 @@ $('#fSol').addEventListener('click',ev=>{const b=ev.target.closest('[data-sol]')
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-doc]');if(b)abrirDoc(b.dataset.doc)});
 addEventListener('focus',async()=>{if(S.me&&Date.now()-lastPunch>5000){await loadAll();S.me.papel==='gestor'?render(true):rMeu()}});
 clock();setInterval(clock,15000);
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#lInstall').hidden=false});
+$('#lInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#lInstall').hidden=true});
+addEventListener('appinstalled',()=>{$('#lInstall').hidden=true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 iniciar();
 
