@@ -502,7 +502,7 @@ async function telaLogin(){
   $('#lNames').innerHTML=lst.map(x=>`<button type="button" data-login="${esc(x.login)}" aria-pressed="${loginSel===x.login}" ${x.ocupado&&!x.deste_aparelho?'disabled title="Já ligado a outro celular"':''}>${esc(x.nome)}${x.ocupado&&!x.deste_aparelho?' (em outro celular)':''}</button>`).join('');
   if(meu){loginSel=meu.login;selNome()}
 }
-function selNome(){for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed',b.dataset.login===loginSel);$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Seu PIN';$('#lPin').focus()}
+function selNome(){for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed',b.dataset.login===loginSel);$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Seu PIN';$('#lPin').inputMode='numeric';$('#lPin').placeholder='6 dígitos';$('#lPin').focus()}
 async function entrar(ev){
   ev.preventDefault();$('#lErr').textContent='';
   const pin=$('#lPin').value;let email;
@@ -538,7 +538,7 @@ async function iniciar(){
 /* ---------- eventos ---------- */
 $('#lForm').addEventListener('submit',entrar);
 $('#lNames').addEventListener('click',ev=>{const b=ev.target.closest('[data-login]');if(!b||b.disabled)return;gestorMode=false;$('#lUserBox').hidden=true;loginSel=b.dataset.login;selNome()});
-$('#lGestor').addEventListener('click',()=>{gestorMode=true;loginSel=null;$('#lUserBox').hidden=false;$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Senha';for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed','false');$('#lUser').focus()});
+$('#lGestor').addEventListener('click',()=>{gestorMode=true;loginSel=null;$('#lUserBox').hidden=false;$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Senha';$('#lPin').inputMode='text';$('#lPin').placeholder='Sua senha';for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed','false');$('#lUser').focus()});
 $('#sair').addEventListener('click',async()=>{stopCap();await sb.auth.signOut();$('#sair').hidden=true;$('#who').textContent='';iniciar()});
 $('#mPunch').addEventListener('click',abrirCaptura);
 $('#cShot').addEventListener('click',()=>registrar('selfie'));
