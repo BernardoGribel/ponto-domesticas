@@ -541,7 +541,7 @@ async function iniciar(){
 $('#lForm').addEventListener('submit',entrar);
 $('#lNames').addEventListener('click',ev=>{const b=ev.target.closest('[data-login]');if(!b||b.disabled)return;gestorMode=false;$('#lUserBox').hidden=true;loginSel=b.dataset.login;selNome()});
 $('#lGestor').addEventListener('click',()=>{gestorMode=true;loginSel=null;$('#lUserBox').hidden=false;$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Senha';$('#lPin').inputMode='text';$('#lPin').placeholder='Sua senha';for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed','false');$('#lUser').focus()});
-$('#sair').addEventListener('click',async()=>{stopCap();await sb.auth.signOut();$('#sair').hidden=true;$('#who').textContent='';iniciar()});
+$('#sair').addEventListener('click',async()=>{try{stopCap()}catch(e){}try{await sb.auth.signOut({scope:'local'})}catch(e){}for(const k of Object.keys(localStorage))if(k.startsWith('sb-'))localStorage.removeItem(k);location.replace(location.pathname)});
 $('#mPunch').addEventListener('click',abrirCaptura);
 $('#cShot').addEventListener('click',()=>registrar('selfie'));
 $('#cPinOk').addEventListener('click',()=>registrar('pin'));
