@@ -493,10 +493,19 @@ function checarAtraso(){
     const resta=tol-st.atraso;
     box.textContent=`Você está na casa e ainda não registrou a entrada (escala às ${st.ini}). Você tem ${resta} min, até ${st.lim}, para entrar sem precisar justificar.`;box.hidden=false;
     const chave=ymd(now)+st.ini;
-    if(avisoDado!==chave&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){avisoDado=chave;navigator.serviceWorker.ready.then(r=>r.showNotification('Ponto: registre sua entrada',{body:`Faltam ${resta} min para o fim da tolerância (${st.lim}).`,icon:'icon-v4-192.png',tag:'atraso-'+chave})).catch(()=>{})}
+    if(avisoDado!==chave&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){avisoDado=chave;navigator.serviceWorker.ready.then(r=>r.showNotification('Ponto: registre sua entrada',{body:`Faltam ${resta} min para o fim da tolerância (${st.lim}).`,icon:'icon-v4-192.png',tag:'atraso-'+ymd(now)})).catch(()=>{})}
   }else{box.textContent=`A tolerância de entrada acabou às ${st.lim}. Ao registrar a entrada, escreva o motivo do atraso.`;box.hidden=false}
 }
 function botaoAvisos(){const b=$('#mNotif');if(!b)return;b.hidden=!('Notification' in window)||Notification.permission!=='default'}
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+async function inscreverPush(){
+  try{
+    if(!CONF.vapid||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker.ready;
+    const sub=(await reg.pushManager.getSubscription())||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(CONF.vapid)});
+    const j=sub.toJSON();await sb.rpc('salvar_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});
+  }catch(e){}
+}
 /* ---------- pedidos de férias ---------- */
 async function loadSol(){const{data,error}=await sb.from('solicitacoes_ferias').select('*').order('id',{ascending:false});S.sol=error?[]:data}
 async function decidirSol(id,st){
@@ -604,7 +613,7 @@ async function iniciar(){
   if(S.me.papel==='gestor'){$('#gestor').hidden=false;route()}
   else{
     const{data:v}=await sb.rpc('vincular_dispositivo',{did:deviceId});S.vinculo=v;
-    $('#vMeu').hidden=false;rMeu();rMinhasFerias();rMeusPedidosH();vigiarLocal();botaoAvisos();checarAtraso();
+    $('#vMeu').hidden=false;rMeu();rMinhasFerias();rMeusPedidosH();vigiarLocal();botaoAvisos();checarAtraso();inscreverPush();
     $('#mDocs').innerHTML='<thead><tr><th>Documento</th><th>Competência</th><th>Arquivo</th><th>Enviado em</th><th></th></tr></thead><tbody>'+(docRows(S.docs||[])||'<tr><td colspan="5" class="note">Nenhum documento</td></tr>')+'</tbody>';
   }
 }
@@ -630,7 +639,7 @@ addEventListener('focus',async()=>{if(S.me&&Date.now()-lastPunch>5000){await loa
 clock();setInterval(()=>{clock();if(S.me&&S.me.papel!=='gestor')checarAtraso()},15000);
 $('#qForm').addEventListener('submit',pedirHoras);
 $('#hSol').addEventListener('click',ev=>{const b=ev.target.closest('[data-solh]');if(b)decidirSolH(b.dataset.solh,b.dataset.st)});
-$('#mNotif').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}botaoAvisos()});
+$('#mNotif').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}botaoAvisos();inscreverPush()});
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#lInstall').hidden=false});
 $('#lInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#lInstall').hidden=true});
 addEventListener('appinstalled',()=>{$('#lInstall').hidden=true});

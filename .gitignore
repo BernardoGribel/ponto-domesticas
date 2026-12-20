@@ -1,2 +1,4 @@
 cadastro.sql
 *.local.sql
+agendar-avisos.sql
+segredos*
