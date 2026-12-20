@@ -470,8 +470,10 @@ function rDocs(list){
     return `<li>${esc(d[2])}<span class="tag ${ok?'t-ok':d[3]?'t-bad':'t-he'}">${ok?'Arquivado':d[3]?'Falta':'Recomendado'}</span></li>`}).join('')}</ul></div>`).join('');
   $('#dList').innerHTML='<thead><tr><th>Documento</th><th>Competência</th><th>Arquivo</th><th>Enviado em</th><th></th></tr></thead><tbody>'+(docRows(ds)||'<tr><td colspan="5" class="note">Nenhum documento ainda</td></tr>')+'</tbody>';
 }
+let docArq=null;
+function escolherDoc(inp){const f=inp.files[0];if(!f)return;docArq=f;$('#dEsc').textContent='Escolhido: '+(inp.id==='dCam'?'foto da câmera':f.name)+' ('+(f.size/1e6).toFixed(1)+' MB)';$('#dMsg').textContent=''}
 async function enviarDoc(ev){
-  ev.preventDefault();const e=S.emps[$('#dEmp').value],f=$('#dFile').files[0];
+  ev.preventDefault();const e=S.emps[$('#dEmp').value],f=docArq;
   if(!e||!f){$('#dMsg').textContent='Escolha a funcionária e o arquivo.';return}
   if(f.size>15e6){$('#dMsg').textContent='Arquivo acima de 15 MB.';return}
   $('#dSend').disabled=true;$('#dMsg').textContent='Enviando…';
@@ -482,7 +484,7 @@ async function enviarDoc(ev){
   const{error}=await sb.from('documentos').insert({user_id:e.id,tipo,competencia:comp,nome_arquivo:f.name.slice(0,120),path});
   $('#dSend').disabled=false;
   if(error){$('#dMsg').textContent='Erro ao registrar: '+error.message;return}
-  $('#dMsg').textContent='Arquivado.';$('#dForm').reset();await loadDocs();rDocs(emps());
+  $('#dMsg').textContent='Arquivado.';$('#dForm').reset();docArq=null;$('#dEsc').textContent='Nenhum arquivo escolhido';await loadDocs();rDocs(emps());
 }
 async function abrirDoc(path){
   const{data,error}=await sb.storage.from('documentos').createSignedUrl(path,300);
@@ -557,6 +559,7 @@ clock();setInterval(clock,15000);
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#lInstall').hidden=false});
 $('#lInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#lInstall').hidden=true});
 addEventListener('appinstalled',()=>{$('#lInstall').hidden=true});
+for(const id of['#dFile','#dCam'])$(id).addEventListener('change',ev=>escolherDoc(ev.target));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 iniciar();
 
