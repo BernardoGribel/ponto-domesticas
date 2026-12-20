@@ -1,2 +1,2 @@
 {"name":"Ponto das domésticas","short_name":"Ponto","start_url":"./","scope":"./","display":"standalone","background_color":"#F7F5F0","theme_color":"#092644","lang":"pt-BR",
- "icons":[{"src":"icon-v3-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-v3-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-v3-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+ "icons":[{"src":"icon-v4-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-v4-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-v4-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
