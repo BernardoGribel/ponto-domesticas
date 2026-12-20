@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ponto das domésticas</title>
+<meta name="theme-color" content="#092644">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#F7F5F0;--navy:#092644;--ink:#1B2430;--bronze:#8A6424;--gray:#5F6B7A;--bar:#6E7B8A;--line:rgba(27,36,48,.16);--soft:rgba(9,38,68,.05);--red:#9B2C2C}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--paper) url(papel.jpg) center/cover;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;color:var(--navy);line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.6vw,46px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+h3{font-size:21px}
+p{margin:0 0 10px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding-top:28px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.selo{width:132px;height:132px;flex:none;background:url(selo.png) center/contain no-repeat;margin-top:-6px}
+.sub{color:var(--gray);font-weight:500;margin-top:8px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px;border-bottom:1px solid var(--line)}
+nav a{flex:none;padding:12px 14px;color:var(--gray);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav a[aria-current]{color:var(--navy);border-color:var(--bronze)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+main{padding:26px 0 40px}
+section[hidden]{display:none}
+.lead{color:var(--gray);max-width:70ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:14px 0}
+label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--gray)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+textarea{width:100%;min-height:150px}
+input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--navy)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:6px;min-height:44px;padding:9px 16px;border:1px solid var(--navy);background:transparent;color:var(--navy)}
+button.pri{background:var(--navy);color:#fff}
+button.lnk{border:0;padding:6px 8px;color:var(--gray);text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{border-top:2px solid var(--navy);padding:16px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--gray);text-align:left;font-weight:600;padding:8px 8px;border-bottom:1px solid var(--navy)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:700;border-top:1px solid var(--navy);border-bottom:0}
+tr.off td{color:var(--gray)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:20px;border:1px solid currentColor;white-space:nowrap}
+.t-ok{color:var(--gray)}.t-he{color:var(--bronze)}.t-bad{color:var(--red)}.t-fer{color:var(--navy)}
+.big{font-family:"Source Serif 4",Georgia,serif;font-weight:700;color:var(--navy);font-size:clamp(56px,12vw,104px);line-height:1;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:18px;margin:16px 0 22px}
+.kpi b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:32px;color:var(--navy);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--gray);font-weight:500}
+.kpi.hl b{color:var(--bronze)}
+.ponto{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:start}
+@media(max-width:760px){.ponto{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.who button{border-color:var(--line);color:var(--ink)}
+.who button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.punch{width:100%;font-size:22px;min-height:76px;margin-top:20px;background:var(--navy);color:#fff;border-radius:10px}
+.marks{list-style:none;padding:0;margin:0}
+.marks li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+.marks li span{color:var(--gray);font-weight:500}
+.note{font-size:14px;color:var(--gray)}
+.warn{color:var(--red);font-weight:600;font-size:14px}
+.gantt{margin-top:12px}
+.gm{display:grid;grid-template-columns:110px repeat(12,minmax(0,1fr));font-size:13px;color:var(--gray);border-bottom:1px solid var(--navy);padding-bottom:4px}
+.gr{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);min-height:48px}
+.gr b{font-weight:600;font-size:15px}
+.gt{position:relative;height:28px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12))}
+.gb{position:absolute;top:3px;bottom:3px;background:var(--bronze);border-radius:4px;color:#fff;font-size:12px;font-weight:700;padding:3px 6px;overflow:hidden;white-space:nowrap}
+.gb.lim{background:none;border-left:2px dashed var(--red);border-radius:0;width:0;padding:0}
+.esc td input[type=time]{width:112px}
+.esc td input[type=number]{width:80px}
+.cov{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.cov div{text-align:center;padding:8px 2px;border-top:3px solid var(--bar);font-weight:600}
+.cov div.z{border-color:var(--red);color:var(--red)}
+.cov small{display:block;color:var(--gray);font-weight:500}
+.banner{background:rgba(9,38,68,.06);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:15px}
+footer{border-top:1px solid var(--gray);display:flex;justify-content:space-between;padding:14px 0 30px;color:var(--gray);font-weight:500;font-size:15px}
+ol.steps,ul.steps{padding-left:22px;margin:10px 0}.steps li{margin-bottom:10px;max-width:70ch}
+pre{white-space:pre-wrap;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--gray);font-weight:600}.stack td:empty{display:none}.gm,.gr{grid-template-columns:70px minmax(0,1fr)}.gm span:not(:first-child){display:none}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+.hdr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.hdr #who{font-weight:600;color:var(--navy)}
+.login{max-width:420px;margin:24px auto 0;display:grid;gap:14px}
+.login input{width:100%}
+video{width:100%;max-width:420px;border-radius:12px;background:#000;transform:scaleX(-1);display:block}
+.capbox{border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:rgba(255,255,255,.45)}
+.comp{border:2px solid var(--navy);border-radius:12px;padding:16px;margin-top:18px;background:rgba(255,255,255,.55)}
+.comp code{font-size:12px;word-break:break-all}
+dialog{border:0;border-radius:12px;padding:20px;max-width:min(92vw,520px);background:var(--paper);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(9,38,68,.35)}
+dialog img{max-width:100%;border-radius:8px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>Ponto das domésticas</h1>
+      <div class="hdr"><span id="who"></span><button class="lnk" id="sair" hidden>Sair</button></div>
+    </div>
+    <div class="selo" role="img" aria-label="Selo BG"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="status" class="banner" hidden></div>
+
+  <section id="vLogin" hidden>
+    <form class="login" id="lForm">
+      <h2 id="lTit">Quem é você?</h2>
+      <p class="note" id="lHelp">No primeiro uso, toque no seu nome. Depois disso, este celular fica só com o seu nome.</p>
+      <div class="who" id="lNames"></div>
+      <label id="lUserBox" hidden>E-mail do gestor<input id="lUser" autocomplete="username" autocapitalize="none"></label>
+      <label id="lPinBox" hidden><span id="lPinLbl">PIN</span><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="6 dígitos"></label>
+      <button class="pri" id="lBtn" type="submit" hidden>Entrar</button>
+      <p class="warn" id="lErr" role="alert"></p>
+      <button class="lnk" type="button" id="lGestor">Entrar como gestor</button>
+    </form>
+  </section>
+
+  <section id="vMeu" hidden>
+    <div class="ponto">
+      <div>
+        <h2>Olá, <span id="mNome"></span></h2>
+        <div class="big" id="mClock">--:--</div>
+        <div class="sub" id="mHoje"></div>
+        <div class="note" id="mEsc"></div>
+        <p class="warn" id="mVinc" hidden>Este acesso está ligado a outro celular. Peça ao gestor para liberar este aparelho.</p>
+        <button class="punch" id="mPunch">Registrar entrada</button>
+        <div class="capbox" id="cap" hidden>
+          <p class="warn" id="cFora"></p>
+          <video id="cVideo" playsinline muted></video>
+          <p class="note" id="cGeo"></p>
+          <div class="row"><button class="pri" id="cShot">Tirar selfie e registrar</button><button class="lnk" id="cUsePin">Usar PIN</button><button class="lnk" id="cCancel">Cancelar</button></div>
+          <div id="cPinBox" hidden class="row"><label>Seu PIN<input id="cPin" type="password" inputmode="numeric" autocomplete="current-password"></label><button class="pri" id="cPinOk">Confirmar com PIN</button></div>
+          <p class="warn" id="cErr" role="status"></p>
+        </div>
+        <div class="comp" id="comp" hidden><h3>Comprovante</h3><p id="compTxt"></p><p class="note">Guarde: tire um print se quiser. O registro fica salvo e não pode ser alterado.</p></div>
+      </div>
+      <div>
+        <h3>Batidas de hoje</h3>
+        <ul class="marks" id="mBat"></ul>
+        <h3 style="margin-top:22px">Meu mês</h3>
+        <div class="scroll"><table class="stack" id="mMes"></table></div>
+        <h3 style="margin-top:22px">Minhas férias</h3>
+        <p class="note">Programadas: <span id="pProg"></span></p>
+        <p class="note" id="pRegra"></p>
+        <form id="pForm" class="row">
+          <label>Início<input type="date" id="pIni"></label>
+          <label>Dias<select id="pDias"><option>30</option><option>20</option><option>15</option><option>14</option><option>10</option><option>5</option></select></label>
+          <label style="flex-direction:row;display:flex;gap:8px;align-items:center">Vender 10 dias (abono)<input type="checkbox" id="pAbono"></label>
+          <button class="pri" type="submit">Pedir férias</button>
+        </form>
+        <p class="note" id="pMsg"></p>
+        <ul class="marks" id="pList"></ul>
+        <h3 style="margin-top:22px">Meus documentos</h3>
+        <div class="scroll"><table class="stack" id="mDocs"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="gestor" hidden>
+  <nav id="nav" aria-label="Seções">
+    <a href="#hoje">Hoje</a><a href="#espelho">Espelho</a><a href="#escala">Escala</a><a href="#ferias">Férias</a><a href="#fechamento">Fechamento</a><a href="#docs">Documentos</a><a href="#ajustes">Ajustes</a><a href="#guia">Guia</a>
+  </nav>
+  <div style="height:22px"></div>
+  <section id="v-hoje">
+    <h2>Hoje</h2>
+    <p class="lead" id="hData"></p>
+    <div class="big" id="hClock" style="font-size:56px">--:--</div>
+    <p id="hPend" class="note" style="font-size:16px"></p>
+    <div class="grid" id="hCards"></div>
+  </section>
+  <section id="v-espelho" hidden>
+    <h2>Espelho de ponto</h2>
+    <p class="lead">Confira e corrija as marcações do mês. Digite os horários separados por espaço (ex.: 07:00 12:00 13:00 16:00).</p>
+    <div class="row">
+      <label>Funcionária<select id="eEmp"></select></label>
+      <label>Mês<input type="month" id="eMes"></label>
+    </div>
+    <div class="kpis" id="eKpi"></div>
+    <div class="scroll"><table class="stack" id="eTab"></table></div>
+  </section>
+  <section id="v-escala" hidden>
+    <h2>Escala individual</h2>
+    <p class="lead">Cadastro e horário de cada uma. Desmarque o dia para torná-lo folga. As alterações são salvas na hora.</p>
+    <h3 style="margin-top:18px">Cobertura da casa por dia</h3>
+    <div class="cov" id="cov"></div>
+    <div id="escCards"></div>
+  </section>
+  <section id="v-ferias" hidden>
+    <h2 id="fTitle">Férias</h2>
+    <p class="lead">Períodos aquisitivos calculados pela admissão. Programe cada período; até 2 frações, uma de no mínimo 14 dias. Pagamento até 2 dias antes do início.</p>
+    <div class="row"><label>Ano do calendário<input type="number" id="fAno" min="2020" max="2040"></label></div>
+    <div id="fSol"></div>
+    <div class="gantt" id="gantt"></div>
+    <div id="fAlert"></div>
+    <div id="fCards"></div>
+  </section>
+  <section id="v-fechamento" hidden>
+    <h2>Fechamento do mês</h2>
+    <p class="lead">Cálculo pelo espelho de ponto. Os valores abaixo são a base para lançar a folha no eSocial Doméstico, que calcula INSS do empregado e emite o DAE (vence dia 7).</p>
+    <div class="row"><label>Mês<input type="month" id="cMes"></label></div>
+    <p class="warn" id="cPend"></p>
+    <div class="kpis" id="cKpi"></div>
+    <div class="scroll"><table class="stack" id="cTab"></table></div>
+    <h3 style="margin-top:28px">Resumo para lançar no eSocial</h3>
+    <div class="row"><button class="pri" id="copy">Copiar resumo</button><span class="note" id="copied"></span></div>
+    <pre id="resumo"></pre>
+    <p class="note">Regras do cálculo: hora normal = salário ÷ divisor (jornada semanal × 5). Hora extra 50% acima da jornada do dia, com tolerância de 10 minutos; 100% em folga, domingo ou feriado. Adicional noturno de 20% das 22h às 5h, hora de 52min30s. DSR sobre extras = extras ÷ dias úteis × domingos e feriados. Falta desconta 1/30 do salário. Encargos do empregador estimados em 20% (8% INSS, 0,8% GILRAT, 8% FGTS, 3,2% indenização compensatória).</p>
+  </section>
+  <section id="v-docs" hidden>
+    <h2>Documentos</h2>
+    <p class="lead">Pasta segura de cada funcionária. Só o gestor envia; cada funcionária vê apenas os próprios documentos no app. Os arquivos não podem ser apagados por aqui.</p>
+    <div class="row"><label>Funcionária<select id="dEmp"></select></label></div>
+    <div class="grid" id="dCheck"></div>
+    <h3 style="margin-top:22px">Arquivar documento</h3>
+    <form id="dForm" class="row">
+      <label>Tipo<select id="dTipo"></select></label>
+      <label>Competência (mensais)<input type="month" id="dComp"></label>
+      <label>Arquivo (PDF ou foto)<input type="file" id="dFile" accept="application/pdf,image/*"></label>
+      <button class="pri" id="dSend" type="submit">Arquivar</button><span class="note" id="dMsg"></span>
+    </form>
+    <div class="scroll"><table class="stack" id="dList"></table></div>
+  </section>
+  <section id="v-ajustes" hidden>
+    <h2>Ajustes</h2>
+    <p class="lead">Parâmetros usados em todos os cálculos.</p>
+    <div class="grid">
+      <label>Salário mínimo (R$)<input type="number" step="0.01" id="aSm"></label>
+      <label>Multiplicador do salário (× SM)<input type="number" step="0.05" id="aMult"></label>
+      <label>Limite legal semanal (h)<input type="number" id="aLim"></label>
+      <label>Tolerância diária (min)<input type="number" id="aTol"></label>
+      <label>Latitude da casa<input type="number" step="any" id="aLat"></label>
+      <label>Longitude da casa<input type="number" step="any" id="aLng"></label>
+      <label>Raio aceito (m)<input type="number" id="aRaio"></label>
+    </div>
+    <label style="margin-top:16px">Feriados (um por linha: AAAA-MM-DD descrição)<textarea id="aFer"></textarea></label>
+    <div class="row"><button id="aHere">Usar minha localização atual como a casa</button><button class="pri" id="aSave">Salvar ajustes</button><span class="note" id="aMsg"></span></div>
+    <p class="note">Salário mínimo de 2027: R$ 1.743, anunciado pelo governo em dezembro de 2026. Limite de 42h semanais de 16/12/2026 a 15/12/2027 e 40h depois. Inclua os feriados municipais da cidade.</p>
+  </section>
+  <section id="v-guia" hidden>
+    <h2>Guia de uso</h2>
+    <p class="lead">Como usar o controle no dia a dia. A primeira parte é para quem marca o ponto; a segunda, para quem administra.</p>
+    <div class="grid" style="margin-top:18px">
+      <div class="card">
+        <h3>Para as funcionárias</h3>
+        <ol class="steps">
+          <li><b>Abra o app</b> pelo ícone na tela do celular e entre com seu usuário e PIN. O app fica ligado só ao seu celular.</li>
+          <li><b>Toque no botão azul</b> ao chegar. Permita câmera e localização. Ele segue a ordem: entrada, saída para o almoço, volta do almoço e saída.</li>
+          <li><b>Tire a selfie</b> no botão "Tirar selfie e registrar". Sem câmera, confirme com o PIN.</li>
+          <li><b>Confira o comprovante:</b> mostra a hora do servidor e um código único. Nenhuma batida pode ser apagada ou alterada.</li>
+          <li><b>Errou?</b> Avise o gestor, que registra a correção com motivo.</li>
+          <li><b>Férias:</b> peça pelo app com pelo menos 90 dias de antecedência. Com menos que isso, o pedido só vale se o gestor autorizar.</li>
+          <li><b>Precisa ficar além do horário ou vir na folga?</b> Peça autorização antes. Se marcar fora da escala, a marcação fica registrada e aguarda o gestor.</li>
+          <li><b>Esqueceu de marcar?</b> Avise quem administra para ajustar no Espelho. Não marque depois em outro horário.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Para quem administra</h3>
+        <ol class="steps">
+          <li><b>Escala:</b> cadastre admissão, jornada e o horário de cada dia. Dia desmarcado vira folga. Observe a cobertura da casa e os alertas em vermelho.</li>
+          <li><b>Toda semana, Espelho:</b> confira cada funcionária. Cada dia mostra as batidas originais com selfie e mapa. Para corrigir, digite os horários (ex.: 07:00 12:00 13:00 16:00) e informe o motivo: a batida original continua guardada.</li>
+          <li><b>Férias:</b> aprove os pedidos das funcionárias no topo da aba ou programe direto em "Programar férias". Regra da casa: no mínimo 90 dias de antecedência; abaixo disso o app pede o motivo e registra a exceção autorizada. A linha do tempo mostra sobreposições e a data-limite de cada período.</li>
+          <li><b>Autorizações:</b> todo dia com hora extra ou trabalho na folga aparece no Espelho com os botões Autorizar e Não autorizada. A marcação nunca é bloqueada: a hora trabalhada é devida; a recusa fica registrada para advertência.</li>
+          <li><b>Até o dia 5, Fechamento:</b> escolha o mês, revise a tabela e toque em "Copiar resumo".</li>
+          <li><b>No eSocial Doméstico:</b> lance salário, horas extras, DSR, faltas e férias de cada uma, feche a folha e pague o DAE até o dia 7.</li>
+          <li><b>Documentos:</b> arquive CTPS, contrato, aditivo da 5x2 e recibo do eSocial na admissão; todo mês, recibo de salário e espelho de ponto assinados e o DAE pago. O checklist mostra o que falta.</li>
+          <li><b>Ajustes:</b> atualize o salário mínimo em janeiro e inclua os feriados municipais.</li>
+        </ol>
+      </div>
+    </div>
+    <h3 style="margin-top:26px">Situações no espelho</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Situação</th><th>O que significa</th><th>O que fazer</th></tr></thead><tbody>
+      <tr><td><span class="tag t-ok">Ok</span></td><td>Trabalhou a jornada do dia, com até 10 minutos de diferença.</td><td>Nada.</td></tr>
+      <tr><td><span class="tag t-he">Hora extra</span></td><td>Passou da jornada do dia: entra como extra de 50%.</td><td>Confirmar que foi pedida; vai para o fechamento.</td></tr>
+      <tr><td><span class="tag t-he">Trabalho na folga</span></td><td>Trabalhou em folga, domingo ou feriado: extra de 100%.</td><td>Confirmar; vai para o fechamento.</td></tr>
+      <tr><td><span class="tag t-bad">Falta</span></td><td>Dia de trabalho sem nenhuma marcação.</td><td>Se foi abonada (atestado ou combinado), lançar as marcações da jornada.</td></tr>
+      <tr><td><span class="tag t-bad">Atraso ou saída antecipada</span></td><td>Trabalhou menos que a jornada, além da tolerância.</td><td>Conversar com a funcionária antes do desconto.</td></tr>
+      <tr><td><span class="tag t-bad">Marcação ímpar</span></td><td>Faltou uma marcação, como a saída.</td><td>Completar o horário no espelho.</td></tr>
+    </tbody></table></div>
+    <h3 style="margin-top:26px">Regras que o app segue</h3>
+    <ul class="steps">
+      <li>Escala 5x2: duas folgas remuneradas por semana, uma de preferência no domingo. Limite de 42h por semana até 15/12/2027 e 40h depois; máximo de 8h por dia.</li>
+      <li>Hora normal = salário ÷ (jornada semanal × 5). Extra de 50% nos dias de trabalho e de 100% em folga, domingo ou feriado.</li>
+      <li>Férias: 30 dias por ano trabalhado, concedidas em até 12 meses depois do período aquisitivo, senão pagas em dobro. Podem ser divididas em até 2 partes, uma com pelo menos 14 dias. Pagamento com 1/3 até 2 dias antes do início.</li>
+      <li>O registro de ponto é obrigatório para o empregado doméstico (LC 150/2015). Guarde o espelho de cada mês assinado pela funcionária.</li>
+    </ul>
+    <p class="note">Confirme os valores com o contador antes de lançar no eSocial.</p>
+  </section>
+  </div>
+</main>
+<dialog id="dlg"><form method="dialog"><h3>Motivo da correção</h3><p id="dlgTxt" class="note"></p><label>Motivo<input id="dlgMotivo" style="width:100%" placeholder="ex.: esqueceu de marcar a saída, confirmado por mensagem"></label><div class="row"><button class="pri" id="dlgOk">Registrar correção</button><button class="lnk" id="dlgNo">Cancelar</button></div></form></dialog>
+<dialog id="fotoDlg"><img id="fotoImg" alt="Selfie da batida"><div class="row"><button id="fotoClose">Fechar</button></div></dialog>
+<footer class="wrap"><span>Bernardo Gribel</span><span>Conselheiro independente</span></footer>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
