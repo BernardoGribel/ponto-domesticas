@@ -139,11 +139,14 @@ dialog img{max-width:100%;border-radius:8px}
         <div class="sub" id="mHoje"></div>
         <div class="note" id="mEsc"></div>
         <p class="warn" id="mVinc" hidden>Este acesso está ligado a outro celular. Peça ao gestor para liberar este aparelho.</p>
+        <p class="warn" id="mAviso" hidden role="alert"></p>
+        <button class="lnk" id="mNotif" hidden>Ativar avisos de horário neste celular</button>
         <button class="punch" id="mPunch">Registrar entrada</button>
         <div class="capbox" id="cap" hidden>
           <p class="warn" id="cFora"></p>
           <video id="cVideo" playsinline muted></video>
           <p class="note" id="cGeo"></p>
+          <label id="cJustBox" hidden>Entrada após a tolerância: escreva o motivo do atraso<textarea id="cJust" rows="2" maxlength="300"></textarea></label>
           <div class="row"><button class="pri" id="cShot">Tirar selfie e registrar</button><button class="lnk" id="cUsePin">Usar PIN</button><button class="lnk" id="cCancel">Cancelar</button></div>
           <div id="cPinBox" hidden class="row"><label>Seu PIN<input id="cPin" type="password" inputmode="numeric" autocomplete="current-password"></label><button class="pri" id="cPinOk">Confirmar com PIN</button></div>
           <p class="warn" id="cErr" role="status"></p>
@@ -155,6 +158,18 @@ dialog img{max-width:100%;border-radius:8px}
         <ul class="marks" id="mBat"></ul>
         <h3 style="margin-top:22px">Meu mês</h3>
         <div class="scroll"><table class="stack" id="mMes"></table></div>
+        <h3 style="margin-top:22px">Pedir autorização de horas</h3>
+        <p class="note">Para trabalhar fora da sua escala ou fazer hora extra, peça antes. Com o pedido aprovado, a batida nesse horário não fica pendente.</p>
+        <form id="qForm" class="row">
+          <label>Tipo<select id="qTipo"><option value="hora_extra">Hora extra</option><option value="fora_escala">Trabalho fora da escala</option></select></label>
+          <label>Dia<input type="date" id="qDia"></label>
+          <label>Das<input type="time" id="qIni"></label>
+          <label>Até<input type="time" id="qFim"></label>
+          <label style="flex:1 1 100%">Motivo<input id="qMot" maxlength="200" placeholder="Ex.: jantar de família, ficar com a Dona até 20h"></label>
+          <button class="pri" type="submit">Enviar pedido</button>
+        </form>
+        <p class="note" id="qMsg"></p>
+        <ul class="marks" id="qList"></ul>
         <h3 style="margin-top:22px">Minhas férias</h3>
         <p class="note">Programadas: <span id="pProg"></span></p>
         <p class="note" id="pRegra"></p>
@@ -182,6 +197,7 @@ dialog img{max-width:100%;border-radius:8px}
     <p class="lead" id="hData"></p>
     <div class="big" id="hClock" style="font-size:56px">--:--</div>
     <p id="hPend" class="note" style="font-size:16px"></p>
+    <div id="hSol"></div>
     <div class="grid" id="hCards"></div>
   </section>
   <section id="v-espelho" hidden>
@@ -252,6 +268,8 @@ dialog img{max-width:100%;border-radius:8px}
       <label>Latitude da casa<input type="number" step="any" id="aLat"></label>
       <label>Longitude da casa<input type="number" step="any" id="aLng"></label>
       <label>Raio aceito (m)<input type="number" id="aRaio"></label>
+      <label>Aviso de atraso após (min)<input type="number" id="aAviso"></label>
+      <label>Entrada sem justificativa até (min)<input type="number" id="aTolE"></label>
     </div>
     <label style="margin-top:16px">Feriados (um por linha: AAAA-MM-DD descrição)<textarea id="aFer"></textarea></label>
     <div class="row"><button id="aHere">Usar minha localização atual como a casa</button><button class="pri" id="aSave">Salvar ajustes</button><span class="note" id="aMsg"></span></div>

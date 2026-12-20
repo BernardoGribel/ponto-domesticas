@@ -15,7 +15,7 @@ const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const ORD=[1,2,3,4,5,6,0];
 const LBL=['Registrar entrada','Saída para o almoço','Volta do almoço','Registrar saída'];
-const DEF={sm:1743,mult:1.5,limite:42,tol:10,feriados:[]};
+const DEF={sm:1743,mult:1.5,limite:42,tol:10,feriados:[],aviso_min:10,tol_entrada:15};
 
 /* ---------- dados (Supabase) ---------- */
 const CONF=window.PONTO_CONFIG||{};
@@ -41,7 +41,7 @@ async function loadAll(){
   const [pf,cf,bt,aj,au]=await Promise.all([
     sb.from('perfis').select('*'),
     sb.from('config').select('*').eq('id',1).maybeSingle(),
-    sb.from('batidas').select('id,user_id,criado_em,lat,lng,precisao,foto_path,confirmacao,fora_escala,hash').order('id'),
+    sb.from('batidas').select('*').order('id'),
     sb.from('ajustes').select('*').order('id'),
     sb.from('autorizacoes').select('*').order('id')]);
   for(const r of [pf,cf,bt,aj,au])if(r.error){flash('Erro ao carregar: '+r.error.message);return}
@@ -183,6 +183,7 @@ function render(force){
 }
 
 function rHoje(list){
+  rSolH();
   const now=new Date(),k=sp(now.toISOString()).key,fer=ferSet();
   $('#hData').textContent=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});
   let pend=0;for(const e of list)pend+=calcMes(e,k.slice(0,7)).pend;
@@ -191,7 +192,7 @@ function rHoje(list){
     const m=S.marks[e.id+'_'+k.slice(0,7)]||{bat:{}},bs=(m.bat||{})[k.slice(8)]||[],sc=(e.escala||{})[now.getDay()];
     const st=emFerias(e,k)?'Férias':fer.has(k)?'Feriado':sc?`Escala ${sc.e} às ${sc.s}`:'Folga';
     return `<div class="card"><h3>${esc(e.nome)}</h3><p class="note">${esc(st)} · ${bs.length} batida(s)</p>
-    <ul class="marks">${bs.map((b,i)=>`<li>${esc(sp(b.criado_em).hm)} <span>${esc((LBL[i%4]||'').replace('Registrar ',''))}</span></li><li style="border:0;padding-top:0;font-weight:500"><span>${b.foto_path?`<button class="lnk" data-foto="${esc(b.foto_path)}">ver selfie</button>`:'confirmada por PIN'} ${localTag(b)} ${b.fora_escala?'<span class="tag t-he">fora da escala</span>':''}</span></li>`).join('')||'<li><span>Nenhuma batida hoje</span></li>'}</ul></div>`}).join('');
+    <ul class="marks">${bs.map((b,i)=>`<li>${esc(sp(b.criado_em).hm)} <span>${esc((LBL[i%4]||'').replace('Registrar ',''))}</span></li><li style="border:0;padding-top:0;font-weight:500"><span>${b.foto_path?`<button class="lnk" data-foto="${esc(b.foto_path)}">ver selfie</button>`:'confirmada por PIN'} ${localTag(b)} ${b.fora_escala?'<span class="tag t-he">fora da escala</span>':''}${b.justificativa?`<br><span class="note">Atraso justificado: ${esc(b.justificativa)}</span>`:''}</span></li>`).join('')||'<li><span>Nenhuma batida hoje</span></li>'}</ul></div>`}).join('');
 }
 
 function autCell(x){
@@ -203,7 +204,9 @@ async function setAut(dd,st){
   const e=S.emps[$('#eEmp').value],ym=$('#eMes').value;
   await dbw(sb.from('autorizacoes').insert({user_id:e.id,data:ym+'-'+dd,status:st}));
 }
+function pedidoAprovado(e,now){const k=ymd(now),m=now.getHours()*60+now.getMinutes(),t=cfg().tol;return(S.solH||[]).some(q=>q.user_id===e.id&&q.status==='aprovada'&&q.data===k&&m>=tm(q.ini)-t-15&&m<=tm(q.fim)+t)}
 function foraEscala(e,now){
+  if(pedidoAprovado(e,now))return false;
   const k=ymd(now),sc=(e.escala||{})[now.getDay()],tol=cfg().tol,m=now.getHours()*60+now.getMinutes();
   if(!sc||ferSet().has(k)||emFerias(e,k))return true;
   return m<tm(sc.e)-tol-15||m>tm(sc.s)+tol;
@@ -342,7 +345,7 @@ function rFech(list){
 }
 
 function rAjustes(){
-  const c=cfg();$('#aLat').value=c.casa_lat??'';$('#aLng').value=c.casa_lng??'';$('#aRaio').value=c.raio_m||150;$('#aSm').value=c.sm;$('#aMult').value=c.mult;$('#aLim').value=c.limite;$('#aTol').value=c.tol;
+  const c=cfg();$('#aLat').value=c.casa_lat??'';$('#aLng').value=c.casa_lng??'';$('#aRaio').value=c.raio_m||200;$('#aAviso').value=c.aviso_min??10;$('#aTolE').value=c.tol_entrada??15;$('#aSm').value=c.sm;$('#aMult').value=c.mult;$('#aLim').value=c.limite;$('#aTol').value=c.tol;
   $('#aFer').value=(c.feriados||[]).map(f=>f.d+' '+f.n).join('\n');
 }
 
@@ -360,13 +363,24 @@ $('#cMes').addEventListener('change',render);
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#resumo').textContent);$('#copied').textContent='Copiado.'}catch(e){$('#copied').textContent='Não foi possível copiar: selecione o texto abaixo.'}});
 $('#aSave').addEventListener('click',async()=>{
   const fer=$('#aFer').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);return m?{d:m[1],n:m[2]||'Feriado'}:null}).filter(Boolean);
-  const ok=await dbw(sb.from('config').update({sm:+$('#aSm').value||DEF.sm,mult:+$('#aMult').value||DEF.mult,limite:+$('#aLim').value||DEF.limite,tol:+$('#aTol').value||0,feriados:fer,casa_lat:$('#aLat').value===''?null:+$('#aLat').value,casa_lng:$('#aLng').value===''?null:+$('#aLng').value,raio_m:+$('#aRaio').value||150}).eq('id',1));
+  const ok=await dbw(sb.from('config').update({sm:+$('#aSm').value||DEF.sm,mult:+$('#aMult').value||DEF.mult,limite:+$('#aLim').value||DEF.limite,tol:+$('#aTol').value||0,feriados:fer,casa_lat:$('#aLat').value===''?null:+$('#aLat').value,casa_lng:$('#aLng').value===''?null:+$('#aLng').value,raio_m:+$('#aRaio').value||200,aviso_min:+$('#aAviso').value||10,tol_entrada:+$('#aTolE').value||15}).eq('id',1));
   if(!ok)return;
   $('#aMsg').textContent='Salvo.';
 });
 
 /* ---------- funcionária ---------- */
 let stream=null,geo=null,geoWatch=null,lastPunch=0;
+const temCasa=()=>{const c=cfg();return c.casa_lat!=null&&c.casa_lng!=null};
+const raio=()=>+cfg().raio_m||200;
+function distCasa(p){const c=cfg();return distM(p.latitude,p.longitude,+c.casa_lat,+c.casa_lng)}
+function naCasa(p){return !temCasa()||(p&&distCasa(p)-Math.min(p.accuracy||0,50)<=raio())}
+function batidasHoje(e){const k=sp(new Date().toISOString()).key,m=S.marks[e.id+'_'+k.slice(0,7)]||{bat:{}};return(m.bat||{})[k.slice(8)]||[]}
+function situacaoEntrada(e,now){
+  const k=ymd(now),sc=(e.escala||{})[now.getDay()];
+  if(!sc||ferSet().has(k)||emFerias(e,k)||batidasHoje(e).length)return null;
+  const atraso=now.getHours()*60+now.getMinutes()-tm(sc.e);
+  return{atraso,ini:sc.e,lim:hm(tm(sc.e)+(+cfg().tol_entrada||15)).replace('h',':')};
+}
 function minhaLista(){return emps().filter(e=>e.id===S.me.id)}
 function rMeu(){
   const e=S.perfis[S.me.id];if(!e)return;
@@ -388,19 +402,27 @@ function clock(){const s=sp(new Date().toISOString());for(const id of['#mClock',
 function startGeo(){
   geo=null;$('#cGeo').textContent='Buscando localização…';
   if(!navigator.geolocation){$('#cGeo').textContent='Este celular não informa localização.';return}
-  geoWatch=navigator.geolocation.watchPosition(p=>{geo=p.coords;$('#cGeo').textContent=`Localização ok (precisão de ${Math.round(geo.accuracy)} m)`},
-    err=>{$('#cGeo').textContent='Localização desligada: ative o GPS e permita o acesso para este site. A batida será registrada sem localização.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  geoWatch=navigator.geolocation.watchPosition(p=>{geo=p.coords;
+      if(!temCasa()){$('#cGeo').textContent=`Localização ok (precisão de ${Math.round(geo.accuracy)} m)`;return}
+      const d=Math.round(distCasa(geo));$('#cGeo').textContent=naCasa(geo)?`Você está no local de trabalho (${d} m da casa)`:`Fora do local de trabalho: ${d} m da casa (limite de ${raio()} m). A batida não será aceita daqui.`},
+    err=>{$('#cGeo').textContent=temCasa()?'Localização desligada: ative o GPS e permita o acesso. Sem localização a batida não é aceita.':'Localização desligada: ative o GPS e permita o acesso para este site. A batida será registrada sem localização.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
 function stopCap(){if(stream){for(const t of stream.getTracks())t.stop();stream=null}if(geoWatch!=null){navigator.geolocation.clearWatch(geoWatch);geoWatch=null}$('#cap').hidden=true}
 async function abrirCaptura(){
   $('#comp').hidden=true;$('#cap').hidden=false;$('#cErr').textContent='';$('#cPinBox').hidden=true;$('#cVideo').hidden=false;$('#cShot').hidden=false;
-  const e=S.perfis[S.me.id];$('#cFora').textContent=foraEscala(e,new Date())?'Você está fora do horário da escala. A batida fica registrada e vai para autorização do gestor.':'';
+  const e=S.perfis[S.me.id],now=new Date(),st=situacaoEntrada(e,now);$('#cFora').textContent=foraEscala(e,now)?'Você está fora do horário da escala. A batida fica registrada e vai para autorização do gestor.':'';
+  const pedeJust=!!(st&&st.atraso>(+cfg().tol_entrada||15)&&!pedidoAprovado(e,now));$('#cJustBox').hidden=!pedeJust;$('#cJust').value='';
   startGeo();
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640}},audio:false});$('#cVideo').srcObject=stream;await $('#cVideo').play()}
   catch(err){$('#cVideo').hidden=true;$('#cShot').hidden=true;$('#cPinBox').hidden=false;$('#cErr').textContent='Câmera indisponível. Confirme a batida com o seu PIN.'}
 }
 async function registrar(conf){
-  const btn=conf==='pin'?$('#cPinOk'):$('#cShot');btn.disabled=true;$('#cErr').textContent='Registrando…';
+  const btn=conf==='pin'?$('#cPinOk'):$('#cShot');
+  if(temCasa()&&!geo){$('#cErr').textContent='Aguarde a localização aparecer acima antes de registrar.';return}
+  if(!naCasa(geo)){$('#cErr').textContent=`Batida não aceita: você está a ${Math.round(distCasa(geo))} m da casa (limite de ${raio()} m).`;return}
+  const just=$('#cJustBox').hidden?null:$('#cJust').value.trim();
+  if(just!==null&&just.length<3){$('#cErr').textContent='Escreva o motivo do atraso para registrar a entrada.';$('#cJust').focus();return}
+  btn.disabled=true;$('#cErr').textContent='Registrando…';
   try{
     let foto_path=null;
     if(conf==='selfie'){
@@ -415,16 +437,66 @@ async function registrar(conf){
       if(error)throw new Error('PIN incorreto');
     }
     const e=S.perfis[S.me.id];
-    const{data,error}=await sb.from('batidas').insert({lat:geo?geo.latitude:null,lng:geo?geo.longitude:null,precisao:geo?geo.accuracy:null,foto_path,confirmacao:conf,device_id:deviceId,user_agent:navigator.userAgent.slice(0,200),fora_escala:foraEscala(e,new Date())}).select().single();
+    const{data,error}=await sb.from('batidas').insert({lat:geo?geo.latitude:null,lng:geo?geo.longitude:null,precisao:geo?geo.accuracy:null,foto_path,confirmacao:conf,device_id:deviceId,user_agent:navigator.userAgent.slice(0,200),fora_escala:foraEscala(e,new Date()),...(just?{justificativa:just}:{})}).select().single();
     if(error)throw new Error(error.message);
     stopCap();lastPunch=Date.now();
     $('#comp').hidden=false;
-    $('#compTxt').innerHTML=`<b>${esc(e.nome)}</b><br>${esc(br(sp(data.criado_em).key))} às <b>${esc(sp(data.criado_em).hms)}</b> (hora do servidor)<br>${data.lat!=null?'Com localização':'Sem localização'} · confirmada por ${conf==='pin'?'PIN':'selfie'}<br>Código do comprovante: <code>${esc(data.hash)}</code>`;
+    $('#compTxt').innerHTML=`<b>${esc(e.nome)}</b><br>${esc(br(sp(data.criado_em).key))} às <b>${esc(sp(data.criado_em).hms)}</b> (hora do servidor)<br>${data.lat!=null?'Com localização':'Sem localização'} · confirmada por ${conf==='pin'?'PIN':'selfie'}<br>Código do comprovante: <code>${esc(data.hash)}</code>${data.justificativa?`<br>Justificativa: ${esc(data.justificativa)}`:''}`;
     await loadAll();rMeu();
   }catch(err){$('#cErr').textContent='Não foi possível registrar: '+err.message+'. Verifique a internet e tente de novo.'}
   finally{btn.disabled=false}
 }
 
+/* ---------- pedidos de autorização de horas ---------- */
+const TIPOH={hora_extra:'Hora extra',fora_escala:'Fora da escala'};
+const hhmm=t=>String(t||'').slice(0,5);
+async function loadSolH(){const{data,error}=await sb.from('solicitacoes_horas').select('*').order('id',{ascending:false});S.solH=error?[]:data}
+function tagSt(q){return `<span class="tag ${q.status==='aprovada'?'t-ok':q.status==='recusada'?'t-bad':'t-he'}">${q.status==='pendente'?'aguarda o gestor':q.status}</span>`}
+function rMeusPedidosH(){
+  $('#qDia').min=ymd(new Date());
+  $('#qList').innerHTML=(S.solH||[]).slice(0,10).map(q=>`<li>${esc(TIPOH[q.tipo])}: ${esc(br(q.data))}, ${esc(hhmm(q.ini))} às ${esc(hhmm(q.fim))}${tagSt(q)}</li>`).join('')||'<li><span>Nenhum pedido</span></li>';
+}
+async function pedirHoras(ev){
+  ev.preventDefault();const tipo=$('#qTipo').value,data=$('#qDia').value,ini=$('#qIni').value,fim=$('#qFim').value,motivo=$('#qMot').value.trim();
+  if(!data||!ini||!fim){$('#qMsg').textContent='Preencha o dia e o horário.';return}
+  if(fim<=ini){$('#qMsg').textContent='O horário final precisa ser depois do inicial.';return}
+  if(motivo.length<3){$('#qMsg').textContent='Escreva o motivo.';return}
+  const{error}=await sb.from('solicitacoes_horas').insert({tipo,data,ini,fim,motivo});
+  if(error){$('#qMsg').textContent='Não foi possível enviar: '+error.message;return}
+  $('#qMsg').textContent='Pedido enviado ao gestor.';$('#qForm').reset();await loadSolH();rMeusPedidosH();
+}
+function rSolH(){
+  const pend=(S.solH||[]).filter(q=>q.status==='pendente');
+  $('#hSol').innerHTML=pend.length?'<h3>Pedidos de autorização de horas</h3><div class="scroll"><table class="stack"><thead><tr><th>Funcionária</th><th>Tipo</th><th>Dia e horário</th><th>Motivo</th><th></th></tr></thead><tbody>'+pend.map(q=>`<tr><td>${esc((S.perfis[q.user_id]||{}).nome)}</td><td>${esc(TIPOH[q.tipo])}</td><td>${esc(br(q.data))}, ${esc(hhmm(q.ini))} às ${esc(hhmm(q.fim))}</td><td>${esc(q.motivo)}</td><td><button class="pri" data-solh="${q.id}" data-st="aprovada">Aprovar</button> <button class="lnk" data-solh="${q.id}" data-st="recusada">Recusar</button></td></tr>`).join('')+'</tbody></table></div>':'';
+}
+async function decidirSolH(id,st){
+  const q=(S.solH||[]).find(x=>x.id===+id);if(!q)return;
+  const{error}=await sb.from('solicitacoes_horas').update({status:st}).eq('id',q.id);
+  if(error){flash('Não foi possível decidir: '+error.message);return}
+  if(st==='aprovada'){const r=await sb.from('autorizacoes').insert({user_id:q.user_id,data:q.data,status:'ok'});if(r.error)flash('Pedido aprovado, mas a autorização do dia falhou: '+r.error.message)}
+  await loadSolH();await loadAll();render(true);
+}
+/* ---------- aviso de atraso ---------- */
+let geoBg=null,geoBgWatch=null,avisoDado='';
+function vigiarLocal(){
+  if(geoBgWatch!=null||!navigator.geolocation||!temCasa())return;
+  geoBgWatch=navigator.geolocation.watchPosition(p=>{geoBg=p.coords;checarAtraso()},()=>{},{enableHighAccuracy:true,maximumAge:60000,timeout:30000});
+}
+function checarAtraso(){
+  const box=$('#mAviso');if(!box||!S.me||S.me.papel==='gestor'){if(box)box.hidden=true;return}
+  const e=S.perfis[S.me.id];if(!e)return;
+  const now=new Date(),st=situacaoEntrada(e,now),c=cfg(),av=+c.aviso_min||10,tol=+c.tol_entrada||15;
+  if(!st||st.atraso<av||pedidoAprovado(e,now)){box.hidden=true;return}
+  const perto=geoBg&&naCasa(geoBg);
+  if(st.atraso<=tol){
+    if(!perto){box.hidden=true;return}
+    const resta=tol-st.atraso;
+    box.textContent=`Você está na casa e ainda não registrou a entrada (escala às ${st.ini}). Você tem ${resta} min, até ${st.lim}, para entrar sem precisar justificar.`;box.hidden=false;
+    const chave=ymd(now)+st.ini;
+    if(avisoDado!==chave&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){avisoDado=chave;navigator.serviceWorker.ready.then(r=>r.showNotification('Ponto: registre sua entrada',{body:`Faltam ${resta} min para o fim da tolerância (${st.lim}).`,icon:'icon-v4-192.png',tag:'atraso-'+chave})).catch(()=>{})}
+  }else{box.textContent=`A tolerância de entrada acabou às ${st.lim}. Ao registrar a entrada, escreva o motivo do atraso.`;box.hidden=false}
+}
+function botaoAvisos(){const b=$('#mNotif');if(!b)return;b.hidden=!('Notification' in window)||Notification.permission!=='default'}
 /* ---------- pedidos de férias ---------- */
 async function loadSol(){const{data,error}=await sb.from('solicitacoes_ferias').select('*').order('id',{ascending:false});S.sol=error?[]:data}
 async function decidirSol(id,st){
@@ -528,11 +600,11 @@ async function iniciar(){
   const{data:me}=await sb.from('perfis').select('*').eq('id',session.user.id).maybeSingle();
   if(!me){$('#vLogin').hidden=false;$('#lErr').textContent='Login sem cadastro de perfil. Fale com o gestor.';await sb.auth.signOut();return}
   S.me=perfilJS(me);$('#who').textContent=S.me.nome;$('#sair').hidden=false;
-  await loadAll();await loadDocs();await loadSol();
+  await loadAll();await loadDocs();await loadSol();await loadSolH();
   if(S.me.papel==='gestor'){$('#gestor').hidden=false;route()}
   else{
     const{data:v}=await sb.rpc('vincular_dispositivo',{did:deviceId});S.vinculo=v;
-    $('#vMeu').hidden=false;rMeu();rMinhasFerias();
+    $('#vMeu').hidden=false;rMeu();rMinhasFerias();rMeusPedidosH();vigiarLocal();botaoAvisos();checarAtraso();
     $('#mDocs').innerHTML='<thead><tr><th>Documento</th><th>Competência</th><th>Arquivo</th><th>Enviado em</th><th></th></tr></thead><tbody>'+(docRows(S.docs||[])||'<tr><td colspan="5" class="note">Nenhum documento</td></tr>')+'</tbody>';
   }
 }
@@ -555,7 +627,10 @@ $('#escCards').addEventListener('submit',async ev=>{if(ev.target.id!=='nuForm')r
 $('#fSol').addEventListener('click',ev=>{const b=ev.target.closest('[data-sol]');if(b)decidirSol(b.dataset.sol,b.dataset.st)});$('#dEmp').addEventListener('change',()=>rDocs(emps()));
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-doc]');if(b)abrirDoc(b.dataset.doc)});
 addEventListener('focus',async()=>{if(S.me&&Date.now()-lastPunch>5000){await loadAll();S.me.papel==='gestor'?render(true):rMeu()}});
-clock();setInterval(clock,15000);
+clock();setInterval(()=>{clock();if(S.me&&S.me.papel!=='gestor')checarAtraso()},15000);
+$('#qForm').addEventListener('submit',pedirHoras);
+$('#hSol').addEventListener('click',ev=>{const b=ev.target.closest('[data-solh]');if(b)decidirSolH(b.dataset.solh,b.dataset.st)});
+$('#mNotif').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}botaoAvisos()});
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#lInstall').hidden=false});
 $('#lInstall').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('#lInstall').hidden=true});
 addEventListener('appinstalled',()=>{$('#lInstall').hidden=true});
