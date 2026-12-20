@@ -393,9 +393,7 @@ function rMeu(){
   $('#mPunch').textContent=LBL[bs.length%4];
   const blocked=S.vinculo==='outro';
   $('#mPunch').disabled=blocked;$('#mVinc').hidden=!blocked;
-  const r=calcMes(e,k.slice(0,7));
-  $('#mMes').innerHTML='<thead><tr><th>Dia</th><th>Marcações</th><th class="n">Trabalhado</th><th>Situação</th></tr></thead><tbody>'+
-    r.rows.filter(x=>x.key<=k).reverse().map(x=>`<tr class="${x.off?'off':''}"><td>${pad(x.d)} ${DOW[x.w]}</td><td>${esc(x.ts.join(' '))}</td><td class="n">${x.wk?hm(x.wk):''}</td><td><span class="tag ${x.cls}">${esc(x.oc)}</span></td></tr>`).join('')+'</tbody>';
+  if(!$('#mt-hist').hidden)rHist();
 }
 function clock(){const s=sp(new Date().toISOString());for(const id of['#mClock','#hClock'])if($(id))$(id).textContent=s.hm}
 
@@ -447,6 +445,42 @@ async function registrar(conf){
   finally{btn.disabled=false}
 }
 
+
+/* ---------- abas da funcionária e histórico ---------- */
+function mtGo(t){
+  for(const b of document.querySelectorAll('#mNav .mt'))if(b.dataset.mt===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  for(const k of['hoje','hist','ped','docs'])$('#mt-'+k).hidden=k!==t;
+  if(t==='hist')rHist();
+  scrollTo(0,0);
+}
+function periodo(p){
+  const now=new Date();let i,f=ymd(now);
+  if(p==='ant'){i=ymd(new Date(now.getFullYear(),now.getMonth()-1,1));f=ymd(new Date(now.getFullYear(),now.getMonth(),0))}
+  else if(p==='30')i=ymd(addD(now,-29));
+  else i=ymd(new Date(now.getFullYear(),now.getMonth(),1));
+  $('#hiIni').value=i;$('#hiFim').value=f;rHist();
+}
+function rHist(){
+  const e=S.perfis[S.me.id];if(!e)return;
+  let ini=$('#hiIni').value,fim=$('#hiFim').value;const hoje=ymd(new Date());
+  if(!ini||!fim){periodo('mes');return}
+  if(ini>fim)[ini,fim]=[fim,ini];
+  const ate=fim>hoje?hoje:fim,rows=[],t={trab:0,prev:0,he:0,faltas:0,atraso:0,pend:0};
+  for(let d=pd(ini.slice(0,7)+'-01');ymd(d).slice(0,7)<=ate.slice(0,7);d=new Date(d.getFullYear(),d.getMonth()+1,1)){
+    for(const x of calcMes(e,ymd(d).slice(0,7)).rows){
+      if(x.key<ini||x.key>ate)continue;rows.push(x);
+      t.trab+=x.wk||0;t.prev+=x.prev||0;
+      if(x.cls==='t-he'&&x.saldo>0)t.he+=x.saldo;
+      if(x.oc==='Falta')t.faltas++;
+      if(x.cls==='t-bad'&&x.saldo<0)t.atraso+=-x.saldo;
+      if(x.ex&&!x.au)t.pend++;
+    }
+  }
+  $('#hiRes').innerHTML=[['Trabalhado',hm(t.trab)],['Previsto',hm(t.prev)],['Horas extras',hm(t.he),1],['Faltas',t.faltas,t.faltas],['Atrasos',hm(t.atraso)],['Aguardando autorização',t.pend]].map(([a,b,h])=>`<div class="kpi${h?' hl':''}"><b>${esc(b)}</b><span>${a}</span></div>`).join('');
+  const aut=x=>x.ex?(x.au?(x.au.st==='ok'?' · autorizada':' · não autorizada'):' · aguarda o gestor'):'';
+  $('#mMes').innerHTML='<thead><tr><th>Dia</th><th>Marcações</th><th class="n">Trabalhado</th><th>Situação</th></tr></thead><tbody>'+
+    (rows.reverse().map(x=>`<tr class="${x.off?'off':''}"><td>${esc(br(x.key))} ${DOW[x.w]}</td><td>${esc(x.ts.join(' '))}</td><td class="n">${x.wk?hm(x.wk):''}</td><td><span class="tag ${x.cls}">${esc(x.oc+aut(x))}</span></td></tr>`).join('')||'<tr><td colspan="4" class="note">Nenhum dia no período</td></tr>')+'</tbody>';
+}
 /* ---------- pedidos de autorização de horas ---------- */
 const TIPOH={hora_extra:'Hora extra',fora_escala:'Fora da escala'};
 const hhmm=t=>String(t||'').slice(0,5);
@@ -638,6 +672,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-doc]');i
 addEventListener('focus',async()=>{if(S.me&&Date.now()-lastPunch>5000){await loadAll();S.me.papel==='gestor'?render(true):rMeu()}});
 clock();setInterval(()=>{clock();if(S.me&&S.me.papel!=='gestor')checarAtraso()},15000);
 $('#qForm').addEventListener('submit',pedirHoras);
+$('#mNav').addEventListener('click',ev=>{const b=ev.target.closest('[data-mt]');if(b)mtGo(b.dataset.mt)});
+$('#hiForm').addEventListener('change',rHist);
+$('#hiForm').addEventListener('click',ev=>{const b=ev.target.closest('[data-per]');if(b)periodo(b.dataset.per)});
 $('#hSol').addEventListener('click',ev=>{const b=ev.target.closest('[data-solh]');if(b)decidirSolH(b.dataset.solh,b.dataset.st)});
 $('#mNotif').addEventListener('click',async()=>{try{await Notification.requestPermission()}catch(e){}botaoAvisos();inscreverPush()});
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#lInstall').hidden=false});

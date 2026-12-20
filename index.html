@@ -101,6 +101,8 @@ dialog{border:0;border-radius:12px;padding:20px;max-width:min(92vw,520px);backgr
 dialog::backdrop{background:rgba(9,38,68,.35)}
 dialog img{max-width:100%;border-radius:8px}
 .btnfile{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border:1.5px solid #092644;border-radius:8px;color:#092644;font-weight:600;cursor:pointer;background:transparent}.btnfile:hover{background:rgba(9,38,68,.06)}.docpick{display:flex;flex-direction:column;gap:6px}
+nav button.mt{flex:none;padding:12px 14px;color:var(--gray);background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:600;min-height:44px;cursor:pointer}nav button.mt[aria-current]{color:var(--navy);border-color:var(--bronze)}
+[hidden]{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -132,7 +134,11 @@ dialog img{max-width:100%;border-radius:8px}
   </section>
 
   <section id="vMeu" hidden>
-    <div class="ponto">
+    <nav id="mNav" aria-label="Seções da funcionária">
+      <button type="button" class="mt" data-mt="hoje" aria-current="page">Hoje</button><button type="button" class="mt" data-mt="hist">Histórico</button><button type="button" class="mt" data-mt="ped">Pedidos</button><button type="button" class="mt" data-mt="docs">Documentos</button>
+    </nav>
+    <div style="height:18px"></div>
+    <div id="mt-hoje" class="ponto">
       <div>
         <h2>Olá, <span id="mNome"></span></h2>
         <div class="big" id="mClock">--:--</div>
@@ -156,9 +162,20 @@ dialog img{max-width:100%;border-radius:8px}
       <div>
         <h3>Batidas de hoje</h3>
         <ul class="marks" id="mBat"></ul>
-        <h3 style="margin-top:22px">Meu mês</h3>
-        <div class="scroll"><table class="stack" id="mMes"></table></div>
-        <h3 style="margin-top:22px">Pedir autorização de horas</h3>
+      </div>
+    </div>
+    <div id="mt-hist" hidden>
+      <h3>Meu histórico</h3>
+      <form id="hiForm" class="row">
+        <label>De<input type="date" id="hiIni"></label>
+        <label>Até<input type="date" id="hiFim"></label>
+        <button type="button" class="lnk" data-per="mes">Este mês</button><button type="button" class="lnk" data-per="ant">Mês passado</button><button type="button" class="lnk" data-per="30">Últimos 30 dias</button>
+      </form>
+      <div class="kpis" id="hiRes"></div>
+      <div class="scroll"><table class="stack" id="mMes"></table></div>
+    </div>
+    <div id="mt-ped" hidden>
+        <h3>Pedir autorização de horas</h3>
         <p class="note">Para trabalhar fora da sua escala ou fazer hora extra, peça antes. Com o pedido aprovado, a batida nesse horário não fica pendente.</p>
         <form id="qForm" class="row">
           <label>Tipo<select id="qTipo"><option value="hora_extra">Hora extra</option><option value="fora_escala">Trabalho fora da escala</option></select></label>
@@ -181,9 +198,10 @@ dialog img{max-width:100%;border-radius:8px}
         </form>
         <p class="note" id="pMsg"></p>
         <ul class="marks" id="pList"></ul>
-        <h3 style="margin-top:22px">Meus documentos</h3>
-        <div class="scroll"><table class="stack" id="mDocs"></table></div>
-      </div>
+    </div>
+    <div id="mt-docs" hidden>
+      <h3>Meus documentos</h3>
+      <div class="scroll"><table class="stack" id="mDocs"></table></div>
     </div>
   </section>
 
