@@ -500,7 +500,7 @@ async function telaLogin(){
   $('#lTit').textContent=meu?'Bem-vinda':'Quem é você?';
   $('#lHelp').textContent=meu?'Este celular está ligado ao seu nome. Para trocar, fale com o gestor.':'No primeiro uso, toque no seu nome. Depois disso, este celular fica só com o seu nome.';
   $('#lNames').innerHTML=lst.map(x=>`<button type="button" data-login="${esc(x.login)}" aria-pressed="${loginSel===x.login}" ${x.ocupado&&!x.deste_aparelho?'disabled title="Já ligado a outro celular"':''}>${esc(x.nome)}${x.ocupado&&!x.deste_aparelho?' (em outro celular)':''}</button>`).join('');
-  if(meu){loginSel=meu.login;selNome()}
+  if(meu&&!gestorMode){loginSel=meu.login;selNome()}
 }
 function selNome(){for(const b of document.querySelectorAll('#lNames button'))b.setAttribute('aria-pressed',b.dataset.login===loginSel);$('#lPinBox').hidden=false;$('#lBtn').hidden=false;$('#lPinLbl').textContent='Seu PIN';$('#lPin').inputMode='numeric';$('#lPin').placeholder='6 dígitos';$('#lPin').focus()}
 async function entrar(ev){
